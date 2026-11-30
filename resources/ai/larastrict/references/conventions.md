@@ -20,6 +20,8 @@ These rules extend the shared PHP conventions for Laravel work. Laravel rules ta
 
 ## Controllers
 
+Each concrete Controller MUST expose `__invoke()` as its only public action. Name the operation and its subject, and end the class name with `Controller`, for example `SaveOrderController`. Use an operation prefix from the PHPStan rule's default list or from the project's replacement or additions.
+
 Controllers may implement a focused, endpoint-specific use case. They may check eligibility, call Queries, select behavior through Factories, and coordinate application collaborators.
 
 Extract an Action when the workflow is reused, needs an independent application boundary, or becomes difficult to understand or test in the controller. Do not require an Action solely because a controller contains business conditions or calls multiple collaborators. Keep persistence implementation in Queries.

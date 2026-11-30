@@ -72,6 +72,11 @@ services:
         tags: [phpstan.rules.rule]
         arguments:
             enabled: true
+    larastrict.controllers:
+        class: LaraStrict\Conventions\PHPStan\ControllerConventionRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            enabled: true
     larastrict.dependencies:
         class: LaraStrict\Conventions\PHPStan\DependencyInjectionRule
         tags: [phpstan.rules.rule]

@@ -24,6 +24,7 @@ Set `enabled: true` to enable the rule again.
 | `larastrict.domainValues` | Enum and shared constant class names and placement |
 | `larastrict.parameterName` | Injected collaborator names at dependency injection points |
 | `larastrict.actionQueryPublicApi` | Public `execute()` methods on Actions and Queries |
+| `larastrict.controllers` | Controller names and a single public `__invoke()` action |
 | `larastrict.dependencies` | Dependency injection, date creation, and transactions |
 | `larastrict.viewData` | Typed Entity data passed to application views |
 | `larastrict.viewTemplate` | Typed data declarations and access in Blade templates |
@@ -259,6 +260,39 @@ folders. The exception does not allow Entities inside
 `Http/Controllers`, `Http/Requests`, or `Http/Resources`.
 Resource placement checks HTTP serializers; other resource kinds, such as
 Filament panel resources, keep their framework layout.
+
+## Controller actions and names
+
+Concrete application Controllers end in `Controller` and expose one public
+instance action, `__invoke()`. Constructors and public methods inherited from
+framework or vendor classes are allowed. Use private or protected visibility
+for helpers. Abstract base Controllers can provide shared implementation.
+The rule recognizes classes in a `Controllers` namespace, subclasses of
+Laravel's routing Controller, and `*Controller` or invokable classes in an
+HTTP area or endpoint slice.
+
+Start the name with the operation and include its subject, for example
+`SaveOrderController` or `ApproveVerificationController`. The default prefixes
+are `Append`, `Approve`, `Claim`, `Confirm`, `Create`, `Delete`, `Discard`,
+`Get`, `Has`, `List`, `Login`, `Post`, `Put`, `Reject`, `Save`, `Send`,
+`Set`, `Show`, `Start`, `Store`, `Update`, `Validate`, and `Verify`.
+
+Set `additionalPrefixes` to add project operations to the defaults.
+
+```neon
+services:
+    larastrict.controllers:
+        arguments:
+            additionalPrefixes: [Export, Import]
+```
+
+Set `allowedPrefixes` to replace the default list. If both options are set,
+PHPStan adds `additionalPrefixes` to the replacement. Set `allowedPrefixes: []`
+and leave `additionalPrefixes` empty to disable only the prefix check.
+
+Use complete prefixes. For example, `Get` matches `GetOrderController` but
+does not match `GetawayController`. Set `applicationNamespaces` to check
+application namespace roots other than `App`.
 
 ## Parameter names
 

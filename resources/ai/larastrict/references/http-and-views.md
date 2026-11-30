@@ -2,6 +2,8 @@
 
 Requests validate input. Controllers shape the HTTP response. Controllers may implement a focused, endpoint-specific use case. They may check eligibility, call Queries, select behavior through Factories, and coordinate application collaborators.
 
+Use an invokable Controller for each endpoint. Its only public action is `__invoke()`. A public constructor can receive dependencies. Use private or protected helpers. Register the route with the Controller class. Use an operation and its subject in the name, for example `SaveOrderController` or `ApproveVerificationController`. The PHPStan rule checks the operation prefix. Projects can extend or replace the default prefixes.
+
 Extract an Action when the workflow is reused, needs an independent application boundary, or becomes difficult to understand or test in the controller. Do not require an Action solely because a controller contains business conditions or calls multiple collaborators. Keep persistence implementation in Queries.
 
 Use `Wrkflow\GetValue\Laravel\GetValueFormRequest` for typed Laravel request values. The package namespace spelling is `Wrkflow`. For up to four input properties, expose direct typed `get*` methods or return an Entity. Count input properties, not getter methods. For more properties, build a typed Entity from validated input and pass it onward.

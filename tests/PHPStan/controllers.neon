@@ -1,0 +1,4 @@
+parameters:
+    bootstrapFiles:
+        - Fixtures/Controllers/PublicActions.php
+        - Fixtures/Controllers/OperationNames.php
