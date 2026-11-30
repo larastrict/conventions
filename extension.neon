@@ -1,4 +1,7 @@
 services:
+    larastrict.legacyExclusion:
+        class: LaraStrict\Conventions\PHPStan\LegacyExclusion
+        tags: [phpstan.ignoreErrorExtension]
     larastrict.viewFilesystem:
         class: Illuminate\Filesystem\Filesystem
         autowired: false

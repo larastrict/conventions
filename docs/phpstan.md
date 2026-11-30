@@ -35,6 +35,27 @@ Set `enabled: true` to enable the rule again.
 See [extension.neon](../extension.neon) for the default settings.
 Use the default extension and named service settings for all rules.
 
+## Exclude legacy code from LaraStrict checks
+
+Set `excludedNamespaces` to exclude a namespace and its subnamespaces from
+LaraStrict diagnostics. For example, `App\Classes` also covers
+`App\Classes\Orders`. `App\ClassesExtra` stays in scope. Use
+`excludedPaths` for files or directories, including Blade templates and
+PHP files without a namespace. Specify absolute paths.
+
+```neon
+services:
+    larastrict.legacyExclusion:
+        arguments:
+            excludedNamespaces:
+                - 'App\Classes'
+            excludedPaths:
+                - %currentWorkingDirectory%/resources/views/legacy
+```
+
+Both settings are optional. PHPStan still analyzes the code and reports its
+built-in diagnostics and diagnostics from other extensions.
+
 ## Enums and shared constant classes
 
 Under `App`, put enums directly in the owning domain's `Enums` folder with a
