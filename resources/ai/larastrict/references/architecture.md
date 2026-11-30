@@ -12,6 +12,8 @@ Organize application code by domain. Match the namespace and filename to the cla
 | Eloquent `*Factory` | `Models`, beside its Model | `Models/OrderFactory` |
 | `Entity` | `Entities` or an endpoint slice | `OrderEntity`, `Http/TenantApi/Login/LoginUserEntity` |
 | Eloquent model; never add `Model` | `Models` | `Order` |
+| Enum with a singular name | `{Domain}/Enums` | `Orders/Enums/OrderStatus.php` |
+| Shared constant class with a plural name | `{Domain}/Constants` | `Orders/Constants/OrderHeaders.php` |
 | `Contract` | `Contracts` | `SendOrderActionContract` |
 | `Interface` | `Interfaces` | `PaymentServiceInterface` |
 | `Query` | `Queries` or an endpoint slice | `GetOrderQuery` |
@@ -108,6 +110,8 @@ Laravel lifecycle exceptions allow container resolution in `failed()` on jobs an
 A Model is primarily a persistence object. Prefer a typed Entity as general inter-layer data when it gives callers a clearer contract; Query result types remain unrestricted, so a Model may be the useful result. See [model conventions](models.md) for attribute constants and the `HasObject` pattern.
 
 Use constants for repeated external string keys when they have a clear owner. Do not introduce a constant for every string literal.
+
+Place constants that multiple classes share and that have no existing owner in a plural-named class in `{Domain}/Constants`. Keep Model constants on the Model, with shared Model capability identifiers on their capability interface. Keep Request keys on the Request. Place enums in `{Domain}/Enums` and use singular names. Omit `Enum` from enum name prefixes and suffixes. Omit `Constant` from shared constant class name prefixes and suffixes.
 
 ## Transactions
 

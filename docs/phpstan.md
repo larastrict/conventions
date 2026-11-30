@@ -21,6 +21,7 @@ Set `enabled: true` to enable the rule again.
 | Service | What it checks |
 | --- | --- |
 | `larastrict.classPlacement` | Class names, file names, and namespace placement |
+| `larastrict.domainValues` | Enum and shared constant class names and placement |
 | `larastrict.parameterName` | Injected collaborator names at dependency injection points |
 | `larastrict.actionQueryPublicApi` | Public `execute()` methods on Actions and Queries |
 | `larastrict.dependencies` | Dependency injection, date creation, and transactions |
@@ -32,6 +33,21 @@ Set `enabled: true` to enable the rule again.
 
 See [extension.neon](../extension.neon) for the default settings.
 Use the default extension and named service settings for all rules.
+
+## Enums and shared constant classes
+
+Under `App`, put enums directly in `{Domain}/Enums` with a singular name,
+for example `Orders/Enums/OrderStatus.php`. Put standalone shared constant
+classes directly in `{Domain}/Constants` with a plural name, for example
+`Orders/Constants/OrderHeaders.php`. Omit the `Enum` and `Constant` prefixes
+and suffixes from their respective names.
+
+PHPStan recognizes standalone classes that declare public constants and have
+no other behavior apart from an optional private, parameterless constructor.
+It also checks classes declared under a `Constants` namespace. Keep Model
+attribute and relation constants with the Model or its capability interface.
+Set `applicationNamespaces` on `larastrict.domainValues` to check other
+application namespace roots.
 
 ## Package placement extensions
 

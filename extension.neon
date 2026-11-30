@@ -56,6 +56,11 @@ services:
         arguments:
             enabled: true
             extensions: tagged(larastrict.classPlacementExtension)
+    larastrict.domainValues:
+        class: LaraStrict\Conventions\PHPStan\DomainValuePlacementRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            enabled: true
     larastrict.parameterName:
         class: LaraStrict\Conventions\PHPStan\ParameterNameRule
         tags: [phpstan.rules.rule]

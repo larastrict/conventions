@@ -1,0 +1,33 @@
+<?php declare(strict_types=1);
+
+namespace App\Orders\Services;
+
+enum EnumOrderStatus
+{
+    case Pending;
+}
+
+enum OrderStatuses: string
+{
+    case Pending = 'pending';
+}
+
+final class OrderConstant
+{
+    public const string DefaultCurrency = 'CZK';
+}
+
+final class OrderHeader
+{
+    public const string OrderId = 'X-Order-Id';
+}
+
+final class Order extends \Illuminate\Database\Eloquent\Model
+{
+    public const string AttributeReference = 'reference';
+}
+
+final class OrderRequest extends \Illuminate\Foundation\Http\FormRequest
+{
+    public const string KeyReference = 'reference';
+}
