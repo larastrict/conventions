@@ -37,11 +37,17 @@ Use the default extension and named service settings for all rules.
 
 ## Enums and shared constant classes
 
-Under `App`, put enums directly in `{Domain}/Enums` with a singular name,
-for example `Orders/Enums/OrderStatus.php`. Put standalone shared constant
-classes directly in `{Domain}/Constants` with a plural name, for example
-`Orders/Constants/OrderHeaders.php`. Omit the `Enum` and `Constant` prefixes
-and suffixes from their respective names.
+Under `App`, put enums directly in the owning domain's `Enums` folder with a
+singular name, for example `Orders/Enums/OrderStatus.php`. Put standalone shared
+constant classes directly in the owning domain's `Constants` folder with a
+plural name, for example `Orders/Constants/OrderHeaders.php`. Omit the `Enum`
+and `Constant` prefixes and suffixes from their respective names.
+
+Subdomains can own these folders at any depth, for example
+`Orders/Returns/Enums/ReturnStatus.php`. PHPStan checks the namespace and file
+path. A subdomain can have these folders without a service provider. Role
+folders such as `Http`, `Models`, and `Services` cannot be part of the owning
+domain path.
 
 PHPStan recognizes standalone classes that declare public constants and have
 no other behavior apart from an optional private, parameterless constructor.

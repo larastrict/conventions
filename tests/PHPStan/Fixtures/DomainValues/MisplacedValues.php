@@ -31,3 +31,31 @@ final class OrderRequest extends \Illuminate\Foundation\Http\FormRequest
 {
     public const string KeyReference = 'reference';
 }
+
+namespace App\Orders\Http\Payments\Enums;
+
+enum PaymentStatus
+{
+    case Pending;
+}
+
+namespace App\Orders\Shipping\Models\Tracking\Constants;
+
+final class TrackingHeaders
+{
+    public const string TrackingId = 'X-Tracking-Id';
+}
+
+namespace App\Orders\Enums\Shipping;
+
+enum ShippingStatus
+{
+    case Pending;
+}
+
+namespace App\Enums;
+
+enum GlobalStatus
+{
+    case Pending;
+}

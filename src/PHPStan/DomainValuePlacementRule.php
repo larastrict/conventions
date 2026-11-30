@@ -22,6 +22,15 @@ final readonly class DomainValuePlacementRule implements Rule
 {
     use ApplicationNamespaceMatcher;
 
+    private const array RoleFolders = [
+        'Actions', 'Builders', 'Capabilities', 'Commands', 'Config', 'Constants',
+        'Contracts', 'Controllers', 'Entities', 'Enum', 'Enums', 'Events',
+        'Exceptions', 'Factories', 'Helpers', 'Http', 'Interfaces', 'Jobs',
+        'Listeners', 'Managers', 'Middleware', 'Middlewares', 'Models', 'Policies',
+        'Providers', 'Queries', 'Requests', 'Resolvers', 'Resources', 'Scopes',
+        'Services', 'Transformers', 'routes',
+    ];
+
     /**
      * @param list<string> $applicationNamespaces
      */
@@ -67,8 +76,10 @@ final readonly class DomainValuePlacementRule implements Rule
         $affix = $isEnum ? 'Enum' : 'Constant';
         $errors = [];
 
-        if (count($segments) !== 2 || in_array($segments[0], ['Enums', 'Constants'], true) || $segments[1] !== $folder) {
-            $errors[] = RuleErrorBuilder::message(sprintf('%s %s must be placed directly in {Domain}/%s.', $label, $shortName, $folder))
+        $domainSegments = array_slice($segments, 0, -1);
+
+        if ($domainSegments === [] || end($segments) !== $folder || array_intersect($domainSegments, self::RoleFolders) !== []) {
+            $errors[] = RuleErrorBuilder::message(sprintf('%s %s must be placed directly in the %s folder of a domain or subdomain.', $label, $shortName, $folder))
                 ->identifier('larastrict.naming.domainValuePlacement')
                 ->build();
         } elseif (str_ends_with(str_replace('\\', '/', $scope->getFile()), '/' . implode('/', $segments) . '/' . $shortName . '.php') === false) {
