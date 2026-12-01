@@ -9,9 +9,11 @@
 - Use `Capabilities` for technical framework extensions. Put business features and their application roles in a domain or subdomain.
 - Use typed request and view data, and named constants for request and model keys.
 - Use `RunInTransactionActionContract` for application transactions.
+- Roll back an undeployed migration that has run locally before editing it. Use a new migration to change a deployed schema.
 
 ## DON'T USE
 
 - Do not resolve injectable collaborators manually or construct dates statically where injection is supported.
 - Do not use Queries to orchestrate business workflows.
+- Do not use schema-existence checks in migrations. Use the schema established by earlier migrations.
 - Do not use `toArray()` for transport between application layers; protocol serialization is allowed.

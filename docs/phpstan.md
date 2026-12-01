@@ -29,6 +29,7 @@ Set `enabled: true` to enable the rule again.
 | `larastrict.viewData` | Typed Entity data passed to application views |
 | `larastrict.viewTemplate` | Typed data declarations and access in Blade templates |
 | `larastrict.modelIdentifiers` | Model column keys, relation keys, and relation method names |
+| `larastrict.migrationSchemaGuards` | Schema-existence checks in migrations |
 | `larastrict.requestKeys` | Request field keys in validation and input calls |
 | `larastrict.injectable` | Whether the application container can create classes and resolve contracts |
 
@@ -55,6 +56,18 @@ services:
 
 Both settings are optional. PHPStan still analyzes the code and reports its
 built-in diagnostics and diagnostics from other extensions.
+
+## Schema checks in migrations
+
+The `larastrict.migrations.schemaGuard` diagnostic reports existence checks such
+as `hasTable()`, `hasColumn()`, and `hasIndex()` on Laravel's Schema facade or
+schema builder inside a migration. It also checks conditional helpers such as
+`whenTableDoesntHaveColumn()`. This applies to named and anonymous migrations
+that extend Laravel's `Migration`, including through a LaraStrict base class.
+
+Use the schema established by earlier migrations. Roll back an undeployed local
+migration before editing it, then run the migrations again. Use a new migration
+to change a deployed schema. See the [migration skill](../resources/ai/larastrict-migrations/SKILL.md#schema-changes).
 
 ## Enums and shared constant classes
 

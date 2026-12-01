@@ -101,6 +101,11 @@ services:
         tags: [phpstan.rules.rule]
         arguments:
             enabled: true
+    larastrict.migrationSchemaGuards:
+        class: LaraStrict\Conventions\PHPStan\MigrationSchemaGuardRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            enabled: true
     larastrict.requestKeys:
         class: LaraStrict\Conventions\PHPStan\RequestKeyConstantsRule
         tags: [phpstan.rules.rule]

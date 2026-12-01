@@ -20,8 +20,11 @@ Before writing a migration, inspect the installed source:
 - MUST USE `AbstractCreateMigration` for a new model table and `AbstractAlterMigration` for changes to one existing model table.
 - MUST USE one create or one alter operation per migration file. One alter may contain related column changes for the same table. Its rollback belongs in the same file.
 - MUST USE Model `Attribute*` constants and Eloquent timestamp constants for column identifiers. Place related columns together and date/timestamp columns at the end; use explicit column positions in alteration migrations where supported.
-- MUST USE a new migration for a new change. Preserve migrations that have already been deployed.
+- MUST USE a new migration to change a deployed schema. Preserve migrations that have already been deployed.
 - MUST separate data transformation from schema changes into its own migration file. Keep create/alter migrations focused on structure.
+- MUST apply and reverse schema changes directly. Use earlier migrations to establish the required tables, columns, and indexes.
+- Do not check whether a table, column, index, or other schema object exists before applying a change. This includes `hasColumn()` and `whenTableDoesntHaveColumn()`.
+- To edit an undeployed migration that has already run locally, roll back the affected local migration and any later migrations that depend on it. Edit the migration, then run the migrations again and verify the rollback.
 
 ## Background data migrations
 
