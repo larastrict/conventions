@@ -3,6 +3,7 @@
 namespace LaraStrict\Conventions\PHPStan;
 
 use Illuminate\Support\Str;
+use LaraStrict\Conventions\Architecture\CapabilityNamespace;
 use PhpParser\Node;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
@@ -21,15 +22,6 @@ use PHPStan\Rules\RuleErrorBuilder;
 final readonly class DomainValuePlacementRule implements Rule
 {
     use ApplicationNamespaceMatcher;
-
-    private const array RoleFolders = [
-        'Actions', 'Builders', 'Capabilities', 'Commands', 'Config', 'Constants',
-        'Contracts', 'Controllers', 'Entities', 'Enum', 'Enums', 'Events',
-        'Exceptions', 'Factories', 'Helpers', 'Http', 'Interfaces', 'Jobs',
-        'Listeners', 'Managers', 'Middleware', 'Middlewares', 'Models', 'Policies',
-        'Providers', 'Queries', 'Requests', 'Resolvers', 'Resources', 'Scopes',
-        'Services', 'Transformers', 'routes',
-    ];
 
     /**
      * @param list<string> $applicationNamespaces
@@ -78,7 +70,7 @@ final readonly class DomainValuePlacementRule implements Rule
 
         $domainSegments = array_slice($segments, 0, -1);
 
-        if ($domainSegments === [] || end($segments) !== $folder || array_intersect($domainSegments, self::RoleFolders) !== []) {
+        if ($domainSegments === [] || end($segments) !== $folder || array_intersect($domainSegments, CapabilityNamespace::RoleFolders) !== []) {
             $errors[] = RuleErrorBuilder::message(sprintf('%s %s must be placed directly in the %s folder of a domain or subdomain.', $label, $shortName, $folder))
                 ->identifier('larastrict.naming.domainValuePlacement')
                 ->build();

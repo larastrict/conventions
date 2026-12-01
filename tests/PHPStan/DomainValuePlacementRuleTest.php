@@ -26,6 +26,17 @@ final class DomainValuePlacementRuleTest extends RuleTestCase
         ], []);
     }
 
+    public function testCapabilitiesCannotOwnEnumAndConstantFolders(): void
+    {
+        $this->analyse([
+            __DIR__ . '/Fixtures/DomainValues/Orders/Capabilities/Tracking/Constants/TrackingHeaders.php',
+            __DIR__ . '/Fixtures/DomainValues/Orders/Capabilities/Tracking/Enums/TrackingStatus.php',
+        ], [
+            ['Shared constant class TrackingHeaders must be placed directly in the Constants folder of a domain or subdomain.', 5],
+            ['Enum TrackingStatus must be placed directly in the Enums folder of a domain or subdomain.', 5],
+        ]);
+    }
+
     public function testMisplacedAndIncorrectlyNamedDeclarations(): void
     {
         $this->analyse([__DIR__ . '/Fixtures/DomainValues/MisplacedValues.php'], [
@@ -41,6 +52,9 @@ final class DomainValuePlacementRuleTest extends RuleTestCase
             ['Shared constant class TrackingHeaders must be placed directly in the Constants folder of a domain or subdomain.', 44],
             ['Enum ShippingStatus must be placed directly in the Enums folder of a domain or subdomain.', 51],
             ['Enum GlobalStatus must be placed directly in the Enums folder of a domain or subdomain.', 58],
+            ['Enum TrackingStatus must be placed directly in the Enums folder of a domain or subdomain.', 65],
+            ['Enum CapabilityStatus must be placed directly in the Enums folder of a domain or subdomain.', 72],
+            ['Enum ModelStatus must be placed directly in the Enums folder of a domain or subdomain.', 79],
         ]);
     }
 

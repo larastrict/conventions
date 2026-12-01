@@ -59,3 +59,24 @@ enum GlobalStatus
 {
     case Pending;
 }
+
+namespace App\Orders\Capabilities\Tracking;
+
+enum TrackingStatus
+{
+    case Pending;
+}
+
+namespace App\Orders\Capabilities\Enums;
+
+enum CapabilityStatus
+{
+    case Pending;
+}
+
+namespace App\Orders\Capabilities\Tracking\Models\Enums;
+
+enum ModelStatus
+{
+    case Pending;
+}

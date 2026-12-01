@@ -1,6 +1,6 @@
 # Providers and registration
 
-Check the installed Larastrict source before using provider capabilities. The application provider is named `{Domain}ServiceProvider` in the domain root, for example `App\Order\OrderServiceProvider`. A module provider may live at `app/{Domain}/Capabilities/{Capability}/{Capability}ServiceProvider.php`; register it through the application's existing provider setup. Implement only capability interfaces the provider needs. Capability names and namespaces below describe the validated package source and can change.
+Check the installed Larastrict source before using provider capabilities. The application provider is named `{Domain}ServiceProvider` in the domain root, for example `App\Order\OrderServiceProvider`. A technical extension can register its Laravel provider at `app/{Domain}/Capabilities/{Capability}/{Capability}ServiceProvider.php`. Register it through the application's existing provider setup. Implement only capability interfaces the provider needs. Capability names and namespaces below describe the validated package source and can change.
 
 Application-wide Laravel ServiceProvider subclasses may live directly in `App\Providers`, such as `AppServiceProvider`, `RouteServiceProvider`, and `TelescopeServiceProvider`. Keep domain bindings in the domain provider; nested domain `Providers` folders remain disallowed.
 

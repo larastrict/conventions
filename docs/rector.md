@@ -23,8 +23,10 @@ vendor/bin/rector process app
 This changes `WhereStateIn` to `WhereStateInScope` and updates PHP references and
 exact fully qualified class strings. It also handles missing role suffixes,
 concrete Model suffix removal, namespace/file mismatches, and placement with one
-clear destination. Existing provider, capability, HTTP-slice, Transformer
+clear destination. Existing provider, technical capability, HTTP-slice, Transformer
 conversion-name, and ModelFactory allowances remain in the policy.
+For application types placed in a technical capability, choose the owning
+domain or subdomain before moving the types and updating references.
 
 `ClassPlacementPolicy` supplies both the PHPStan diagnostic and the correction.
 Configure Rector with the same policy options as PHPStan. `ClassNamingRector`

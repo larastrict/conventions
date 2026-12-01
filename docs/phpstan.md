@@ -65,8 +65,7 @@ plural name, for example `Orders/Constants/OrderHeaders.php`. Omit the `Enum`
 and `Constant` prefixes and suffixes from their respective names.
 
 Subdomains can own these folders at any depth, for example
-`Orders/Returns/Enums/ReturnStatus.php`. PHPStan checks the namespace and file
-path. A subdomain can have these folders without a service provider. Role
+`Orders/Returns/Enums/ReturnStatus.php`. PHPStan checks the namespace and file path. Role
 folders such as `Http`, `Models`, and `Services` cannot be part of the owning
 domain path.
 
@@ -247,8 +246,11 @@ the parameter-name rule does not check DTOs or Models.
 Converters in `Transformers` may use `SourceToTarget` names, such as
 `RequestToOrderEntity`, without a `Transformer` suffix. The target's `Entity`
 suffix does not require the converter to be placed in `Entities`.
-Eloquent models use the `Models` folder. Concrete models must not use a `Model`
-suffix. Abstract models may use it, such as `TenantAwareModel`.
+PHPStan checks that Eloquent Models live under `Models` by checking their
+inheritance. This applies to concrete and abstract Models. For example, use
+`Orders/Returns/Models/ReturnRecord.php`.
+Concrete Models omit the `Model` suffix. Abstract Models may use it, such as
+`TenantAwareModel`.
 Model traits and interfaces can share a `Models/HasName` folder. All application
 Eloquent scopes must live under `Models`, directly or in subfolders such as
 `Models/Scopes` and `Models/HasName`, and their names must end with `Scope`.
@@ -261,6 +263,21 @@ Eloquent model factories may live beside their Model in `Models`, such as
 `Models/OrderFactory.php`. The exception checks inheritance from
 `Illuminate\Database\Eloquent\Factories\Factory`, including shared base factories.
 Other application factories still require `Factories`.
+
+## Technical capabilities
+
+Use `app/{Domain}/Capabilities/{Capability}` for technical framework extensions
+such as a custom Laravel paginator. PHPStan reports standard application types
+and role folders such as `Actions`, `Services`, and `Models` in a capability.
+This includes flat classes such as `CreateReturnAction` and classes in nested
+role folders. The extension's `{Capability}ServiceProvider` may live at the
+capability root.
+
+Put business features and their application types in the domain that owns them,
+in a subdomain such as `Orders/Returns`, or in a separate domain such as
+`Returns`. PHPStan reports misplaced capabilities under
+`larastrict.naming.capabilityPlacement`. The enum and shared constant checks
+continue to use `larastrict.naming.domainValuePlacement`.
 
 ## HTTP placement
 

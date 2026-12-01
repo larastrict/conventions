@@ -3,8 +3,10 @@
 ## MUST USE
 
 - Use `$larastrict` and the relevant `$larastrict-*` skills for implementation details. Laravel conventions extend StrictPHP.
+- Before you report PHP implementation complete, run the project's Rector, ECS, and PHPStan checks, in that order. Include all new and changed PHP files.
 - Inject collaborators and clocks through supported lifecycle methods.
 - Keep persistence in Queries. Extract reused workflows into Actions; focused endpoint workflows may stay in Controllers.
+- Use `Capabilities` for technical framework extensions. Put business features and their application roles in a domain or subdomain.
 - Use typed request and view data, and named constants for request and model keys.
 - Use `RunInTransactionActionContract` for application transactions.
 
