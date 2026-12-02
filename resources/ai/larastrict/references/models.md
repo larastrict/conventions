@@ -2,6 +2,14 @@
 
 Use `Order` in `Models`; concrete models must not use `OrderModel`. Abstract models may use the `Model` suffix, such as `TenantAwareModel`. Data objects use the `Entity` suffix in `Entities`, such as `OrderEntity`.
 
+## Model responsibilities
+
+Keep Eloquent models focused on persistence. Define table mapping, attributes, casts, relations, and persistence lifecycle behavior there. Use Actions for application validation and workflows. Use Services or Policies for shared authorization decisions.
+
+Keep application rules out of model methods. For example, an Action authorizes an app-key rename and validates the new key before its Query writes the key.
+
+Declare lifecycle events in the model's `$dispatchesEvents` map and register their listeners in the domain provider. Use the listener to call shared Actions or Services when the event requires an application rule. Use a synchronous listener for a guard that must stop a write.
+
 Use model-specific folder placement where it fits the model's capability. For models that use the Larastrict `HasObject` pattern, keep these types under `Models/HasObject`: the `HasObject` trait, `HasObjectInterface`, and `JoinObjectScope`. Put model helper traits in `Models/Concerns`.
 
 Keep all application Eloquent scope classes under `Models` and require the `Scope` suffix, including abstract base scopes. A scope may live beside its Model, in `Models/Scopes`, or in a capability folder such as `Models/HasObject`. This applies when the class implements `Illuminate\Database\Eloquent\Scope` directly or through a base such as Larastrict `AbstractScope` or `AbstractInScope`. Use `Models/WhereStateInScope.php` or `Models/Scopes/WhereStateInScope.php`, with a matching filename and namespace. Ordinary Model classes do not need a `Scope` suffix.
