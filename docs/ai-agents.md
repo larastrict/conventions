@@ -35,6 +35,8 @@ The most important Laravel rules live in `resources/ai/AGENTS.md` and are collec
 
 For PHPStan, ECS, Rector, and Blade checks, see [tool setup](setup.md), [PHPStan rules](phpstan.md), and [Rector fixes](rector.md).
 
+Before handing off PHP changes, agents run the project's Rector, ECS, and PHPStan checks in that order. The [LaraStrict skill](../resources/ai/larastrict/SKILL.md#finish-php-implementation) describes how to include new files and verify the final code.
+
 ## Blade checks
 
 PHPStan checks Blade files in the configured analysis paths. Include the

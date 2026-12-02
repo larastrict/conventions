@@ -20,3 +20,9 @@ Read the shared [StrictPHP skill](../strictphp/SKILL.md) first. Then read the ta
 - Generated expectations or unit, database, and browser test boundaries: use [larastrict-testing](../larastrict-testing/SKILL.md).
 
 Read the implementation links in the relevant reference before using a package API. Source links point to dependencies in the consumer application; follow the installed version. Follow the consumer's test setup.
+
+## Finish PHP implementation
+
+1. Review every new and changed PHP file against the implementation conventions and the focused references. Include untracked files. Check each type's namespace, folder, and responsibilities.
+2. Run Rector, ECS, and PHPStan in that order with the project's commands and configuration. Verify that every new and changed PHP file is covered by its applicable checks. Follow any wider check scope required by the project.
+3. If you change PHP after validation starts, run all three checks again on the final code. Run the relevant tests last. Report the check results and identify any check that could not run.

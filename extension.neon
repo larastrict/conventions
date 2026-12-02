@@ -1,4 +1,7 @@
 services:
+    larastrict.legacyExclusion:
+        class: LaraStrict\Conventions\PHPStan\LegacyExclusion
+        tags: [phpstan.ignoreErrorExtension]
     larastrict.viewFilesystem:
         class: Illuminate\Filesystem\Filesystem
         autowired: false
@@ -56,6 +59,11 @@ services:
         arguments:
             enabled: true
             extensions: tagged(larastrict.classPlacementExtension)
+    larastrict.domainValues:
+        class: LaraStrict\Conventions\PHPStan\DomainValuePlacementRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            enabled: true
     larastrict.parameterName:
         class: LaraStrict\Conventions\PHPStan\ParameterNameRule
         tags: [phpstan.rules.rule]
@@ -64,6 +72,11 @@ services:
             injectionPointRegistry: @larastrict.injectionPoints
     larastrict.actionQueryPublicApi:
         class: LaraStrict\Conventions\PHPStan\ActionQueryPublicApiRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            enabled: true
+    larastrict.controllers:
+        class: LaraStrict\Conventions\PHPStan\ControllerConventionRule
         tags: [phpstan.rules.rule]
         arguments:
             enabled: true
@@ -85,6 +98,11 @@ services:
         tags: [phpstan.rules.rule]
     larastrict.modelIdentifiers:
         class: LaraStrict\Conventions\PHPStan\ModelIdentifierRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            enabled: true
+    larastrict.migrationSchemaGuards:
+        class: LaraStrict\Conventions\PHPStan\MigrationSchemaGuardRule
         tags: [phpstan.rules.rule]
         arguments:
             enabled: true

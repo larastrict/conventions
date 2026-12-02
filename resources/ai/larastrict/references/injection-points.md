@@ -5,8 +5,8 @@ Require injection where the class or caller supports it. A framework-managed obj
 | Context | Supported injection |
 | --- | --- |
 | Application `Actions`, `Contracts`, `Services`, `Queries`, `Transformers`, `Builders`, `Factories`, `Managers`, `Resolvers`, `Policies`, `Middleware`, `Middlewares`, and `Listeners` | Constructor; instance methods can reuse those dependencies |
-| Endpoint-slice Actions and Queries; standalone, grouped, and conventional Controllers | Constructor; public Controller actions also support method injection |
-| Laravel `Illuminate\Routing\Controller` subclasses | Constructor and public action methods, including `__invoke()` |
+| Endpoint-slice Actions and Queries; standalone, grouped, and conventional Controllers | Constructor; Controllers also support injection in `__invoke()` |
+| Laravel `Illuminate\Routing\Controller` subclasses | Constructor and `__invoke()`; the injection check also recognizes other public action methods in existing code |
 | Laravel Command subclasses | Constructor and `handle()` |
 | Laravel Seeder subclasses | Constructor and `run()` |
 | Jobs in `Jobs`, or jobs implementing `ShouldQueue` | `handle()`; constructor arguments are runtime payloads |

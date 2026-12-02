@@ -22,6 +22,7 @@ final class NativeClassNamingProcessTest extends TestCase
         $files->makeDirectory($root . '/app/Billing/Models/Scopes', 0755, true);
         $files->makeDirectory($root . '/app/Billing/Queries', 0755, true);
         $files->makeDirectory($root . '/app/Billing/Entities', 0755, true);
+        $files->makeDirectory($root . '/app/Billing/Capabilities/Credentials', 0755, true);
         $files->makeDirectory($root . '/app/Billing/Sdk/Endpoints/Verifiers', 0755, true);
 
         try {
@@ -48,13 +49,18 @@ PHP;
             file_put_contents($root . '/app/Billing/Models/Scopes/BlockedScope.php', str_replace('class Active ', 'class BlockedScope ', $scope));
             file_put_contents($root . '/app/Billing/Entities/Order.php', '<?php namespace App\Billing\Entities; final class Order {}');
             file_put_contents($root . '/app/Billing/InvoiceTransformer.php', '<?php namespace App\Billing; final class InvoiceTransformer {}');
+            $credentialModelPath = $root . '/app/Billing/Capabilities/Credentials/StoredCredentialModel.php';
+            $credentialModel = '<?php namespace App\Billing\Capabilities\Credentials; final class StoredCredentialModel extends \Illuminate\Database\Eloquent\Model {}';
+            file_put_contents($credentialModelPath, $credentialModel);
             file_put_contents($root . '/app/Billing/Queries/FindQuery.php', <<<'PHP'
 <?php
 namespace App\Billing\Queries;
+use App\Billing\Capabilities\Credentials\StoredCredentialModel;
 use App\Billing\Models\Scopes\Active;
 final class FindQuery
 {
     public function execute(): Active { return new Active(); }
+    public function credential(): StoredCredentialModel { return new StoredCredentialModel(); }
 }
 PHP);
             $sdkEntity = '<?php namespace App\\Billing\\Sdk\\Endpoints\\Verifiers; final readonly class DeviceEntity {}';
@@ -67,6 +73,7 @@ PHP);
             $preview->run();
             self::assertSame(2, $preview->getExitCode(), $preview->getOutput() . $preview->getErrorOutput());
             self::assertStringContainsString('ActiveScope', $preview->getOutput());
+            self::assertStringNotContainsString('Credentials\\Models', $preview->getOutput());
             self::assertSame($original, $this->snapshot($root, $files), 'A preview must not change project files.');
 
             $apply = new Process([PHP_BINARY, $root . '/vendor/bin/rector', 'process', '--clear-cache', '--no-progress-bar'], $root);
@@ -82,6 +89,7 @@ PHP);
             rename($root . '/app/Billing/Entities/Order.php', $root . '/app/Billing/Entities/OrderEntity.php');
             $files->makeDirectory($root . '/app/Billing/Transformers', 0755, true);
             rename($root . '/app/Billing/InvoiceTransformer.php', $root . '/app/Billing/Transformers/InvoiceTransformer.php');
+            self::assertSame($credentialModel, file_get_contents($credentialModelPath));
             self::assertFileExists($root . '/app/Billing/Models/Scopes/ActiveScope.php');
             self::assertFileExists($root . '/app/Billing/Entities/OrderEntity.php');
             self::assertFileExists($root . '/app/Billing/Transformers/InvoiceTransformer.php');
@@ -90,6 +98,7 @@ PHP);
             self::assertIsString($query);
             self::assertStringContainsString('ActiveScope', $query);
             self::assertStringNotContainsString('new Active()', $query);
+            self::assertStringContainsString('App\\Billing\\Capabilities\\Credentials\\StoredCredentialModel', $query);
 
             $after = $this->snapshot($root, $files);
             $repeat = new Process([PHP_BINARY, $root . '/vendor/bin/rector', 'process', '--dry-run', '--clear-cache', '--no-progress-bar'], $root);

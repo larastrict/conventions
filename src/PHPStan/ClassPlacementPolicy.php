@@ -13,6 +13,8 @@ use LaraStrict\Conventions\Architecture\CapabilityNamespace;
 use LaraStrict\Conventions\Architecture\HttpNamespace;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt\Enum_;
 use PHPStan\Type\ObjectType;
 
 /**
@@ -58,7 +60,7 @@ final class ClassPlacementPolicy
     /**
      * @return list<ClassConventionViolation>
      */
-    public function check(Class_ $node, string $file, ?string $typeClassName = null): array
+    public function check(ClassLike $node, string $file, ?string $typeClassName = null): array
     {
         if ($this->enabled === false) {
             return [];
@@ -92,6 +94,21 @@ final class ClassPlacementPolicy
 
         $namespace = substr($className, 0, $separator);
         $shortName = substr($className, $separator + 1);
+        $relativeNamespace = substr($namespace, strlen($applicationPrefix));
+        $actualSegments = $relativeNamespace === '' ? [] : explode('\\', $relativeNamespace);
+        $inCapability = CapabilityNamespace::contains($actualSegments);
+
+        if ($inCapability === false && in_array('Capabilities', $actualSegments, true)) {
+            return [new ClassConventionViolation(
+                'Declare capabilities under a domain and give each capability a name.',
+                'larastrict.naming.capabilityPlacement',
+                $node->getStartLine(),
+            )];
+        }
+
+        if ($node instanceof Enum_ || (! $node instanceof Class_ && $inCapability === false)) {
+            return [];
+        }
 
         // Keep class names and file names aligned for ordinary named classes.
         if (basename($file, '.php') !== $shortName) {
@@ -100,15 +117,35 @@ final class ClassPlacementPolicy
             ];
         }
 
-        $relativeNamespace = substr($namespace, strlen($applicationPrefix));
-        $actualSegments = $relativeNamespace === '' ? [] : explode('\\', $relativeNamespace);
         $isEloquentScope = (new ObjectType(EloquentScope::class))->isSuperTypeOf(new ObjectType($typeClassName))->yes();
+        $isEloquentModel = $node instanceof Class_ && $node->extends instanceof Name
+            && (new ObjectType(Model::class))->isSuperTypeOf(new ObjectType($typeClassName))->yes();
 
-        if ($node->isAbstract() === false && str_ends_with($shortName, 'Model') && $node->extends instanceof Name && (new ObjectType(Model::class))->isSuperTypeOf(new ObjectType($typeClassName))->yes()) {
-            return [new ClassConventionViolation('Eloquent Model class names must not end with "Model"; use the Models namespace.', 'larastrict.naming.classPlacement', $node->getStartLine(), $namespace . '\\' . substr($shortName, 0, -5))];
+        if ($inCapability && ($isEloquentScope || $isEloquentModel || CapabilityNamespace::hasRoleFolder($actualSegments)
+            || $this->hasCapabilityRoleViolation($actualSegments, $shortName, $typeClassName))) {
+            return [new ClassConventionViolation(
+                sprintf('%s belongs in a domain or subdomain. Reserve Capabilities for technical framework extensions.', $shortName),
+                'larastrict.naming.capabilityPlacement',
+                $node->getStartLine(),
+            )];
         }
 
-        if ($node->isAbstract() && $isEloquentScope === false && in_array('Entities', $actualSegments, true) === false && str_ends_with($shortName, 'Entity') === false) {
+        if (! $node instanceof Class_) {
+            return [];
+        }
+
+        $hasModelsFolder = in_array('Models', $actualSegments, true);
+
+        if ($isEloquentModel && $node->isAbstract() === false && str_ends_with($shortName, 'Model')) {
+            $modelName = substr($shortName, 0, -5);
+            $target = $hasModelsFolder
+                ? $namespace . '\\' . $modelName
+                : $this->placementTarget($applicationPrefix, $actualSegments, $modelName, [['Models']]);
+
+            return [new ClassConventionViolation('Eloquent Model class names must not end with "Model"; use the Models namespace.', 'larastrict.naming.classPlacement', $node->getStartLine(), $target)];
+        }
+
+        if ($node->isAbstract() && $isEloquentModel === false && $isEloquentScope === false && in_array('Entities', $actualSegments, true) === false && str_ends_with($shortName, 'Entity') === false) {
             return [];
         }
 
@@ -128,7 +165,7 @@ final class ClassPlacementPolicy
         }
 
         if ($isEloquentScope) {
-            if (in_array('Models', $actualSegments, true) === false) {
+            if ($hasModelsFolder === false) {
                 return [new ClassConventionViolation(sprintf('Eloquent scope %s must be placed in Models or a Models subnamespace.', $shortName), 'larastrict.naming.classPlacement', $node->getStartLine(), $this->placementTarget($applicationPrefix, $actualSegments, str_ends_with($shortName, 'Scope') ? $shortName : $shortName . 'Scope', [['Models']]))];
             }
 
@@ -139,8 +176,16 @@ final class ClassPlacementPolicy
             return [];
         }
 
-        if (CapabilityNamespace::contains($actualSegments)
-            && (str_ends_with($shortName, 'ServiceProvider') === false || $this->isProviderRoot($actualSegments, $shortName))) {
+        if ($isEloquentModel && $hasModelsFolder === false) {
+            return [new ClassConventionViolation(
+                sprintf('Eloquent Model %s must be placed in Models or a Models subnamespace.', $shortName),
+                'larastrict.naming.classPlacement',
+                $node->getStartLine(),
+                $this->placementTarget($applicationPrefix, $actualSegments, $shortName, [['Models']]),
+            )];
+        }
+
+        if ($inCapability) {
             return [];
         }
 
@@ -170,7 +215,7 @@ final class ClassPlacementPolicy
                 return [];
             }
 
-            if ($suffix === 'Factory' && $isModelFactory && in_array('Models', $actualSegments, true)) {
+            if ($suffix === 'Factory' && $isModelFactory && $hasModelsFolder) {
                 return [];
             }
 
@@ -262,6 +307,31 @@ final class ClassPlacementPolicy
         }
 
         return [];
+    }
+
+    /**
+     * @param list<string> $segments
+     */
+    private function hasCapabilityRoleViolation(array $segments, string $shortName, string $typeClassName): bool
+    {
+        $isProvider = (new ObjectType(ServiceProvider::class))->isSuperTypeOf(new ObjectType($typeClassName))->yes();
+
+        if ($isProvider || str_ends_with($shortName, 'ServiceProvider')) {
+            return $isProvider === false || $segments[count($segments) - 2] !== 'Capabilities'
+                || $shortName !== end($segments) . 'ServiceProvider';
+        }
+
+        if (CapabilityNamespace::componentRole($segments, $shortName) !== null) {
+            return true;
+        }
+
+        foreach ([...array_keys($this->namespaceBySuffix), 'Command', 'Event', 'Job'] as $suffix) {
+            if (str_ends_with($shortName, $suffix)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

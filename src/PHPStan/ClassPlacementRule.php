@@ -3,7 +3,7 @@
 namespace LaraStrict\Conventions\PHPStan;
 
 use PhpParser\Node;
-use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassLike;
 use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
@@ -12,7 +12,7 @@ use PHPStan\Rules\RuleErrorBuilder;
  * Keep class names, file names, and namespace paths consistent.
  * Check that class suffixes match their role and location in the application.
  *
- * @implements Rule<Class_>
+ * @implements Rule<ClassLike>
  */
 final readonly class ClassPlacementRule implements Rule
 {
@@ -38,7 +38,7 @@ final readonly class ClassPlacementRule implements Rule
 
     public function getNodeType(): string
     {
-        return Class_::class;
+        return ClassLike::class;
     }
 
     public function processNode(Node $node, Scope $scope): array

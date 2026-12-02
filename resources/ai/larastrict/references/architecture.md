@@ -12,6 +12,8 @@ Organize application code by domain. Match the namespace and filename to the cla
 | Eloquent `*Factory` | `Models`, beside its Model | `Models/OrderFactory` |
 | `Entity` | `Entities` or an endpoint slice | `OrderEntity`, `Http/TenantApi/Login/LoginUserEntity` |
 | Eloquent model; never add `Model` | `Models` | `Order` |
+| Enum with a singular name | `Enums` in the domain or subdomain | `Orders/Returns/Enums/ReturnStatus.php` |
+| Shared constant class with a plural name | `Constants` in the domain or subdomain | `Orders/Constants/OrderHeaders.php` |
 | `Contract` | `Contracts` | `SendOrderActionContract` |
 | `Interface` | `Interfaces` | `PaymentServiceInterface` |
 | `Query` | `Queries` or an endpoint slice | `GetOrderQuery` |
@@ -35,21 +37,20 @@ A `Filament\PanelProvider` subclass may live directly under `Filament`, such as 
 
 ## Capabilities within a domain
 
-A capability is a small, cohesive module owned by a domain. Place it in `app/{Domain}/Capabilities/{Capability}`, for example `app/Core/Capabilities/LazyPaginator`. Keep small capabilities flat. Add subfolders only when needed.
+A capability is a small technical extension owned by a domain, such as a custom Laravel paginator. Put it in `app/{Domain}/Capabilities/{Capability}`. Keep its technical types together and use names that describe what they do.
 
 ```text
 app/Core/Capabilities/LazyPaginator/
     LazyPaginator.php
     PaginationCursor.php
-    LazyPaginatorFactory.php
     LazyPaginatorServiceProvider.php
 ```
 
-Capability types may use descriptive names without a role suffix, such as `LazyPaginator` and `PaginationCursor`. Named components such as `*Action`, `*Query`, `*Service`, and `*Factory` may live directly in the capability. Their responsibilities and injection rules still apply. Flat Actions and Queries keep public `execute()` as their only application operation. Ordinary technical types are not automatically container services.
+Keep application roles such as Actions, Queries, Services, Factories, Controllers, Models, enums, and shared constant classes in a domain or subdomain. This applies to flat types and role folders such as `Actions`, `Services`, and `Models`. If a business feature shares the ownership and lifecycle of an existing domain, use a subdomain such as `app/Orders/Returns` and its standard role folders. If it has its own business ownership and lifecycle, use a domain such as `app/Returns`. A domain or subdomain can use a technical capability to implement its behavior.
 
-Keep filenames and namespaces aligned. Eloquent Models must not end in `Model`; Eloquent Scopes still end in `Scope` and live under `Models`. Add a provider only when registration is needed. Name it `{Capability}ServiceProvider` and place it at the capability root. Register it through the application's existing provider setup; a capability folder does not imply automatic discovery.
+When the extension needs registration, put its Laravel service provider at the capability root and name it `{Capability}ServiceProvider`. Register it through the application's existing provider setup.
 
-A capability may depend on its owning domain and shared technical code. Shared `Core` capabilities must not depend on business domains. Expose a small public API for consumers. These ownership boundaries are design conventions; the placement allowance does not enforce dependency direction. Keep capability tests together under `tests/{Domain}/Capabilities/{Capability}`. Call a module a package when it has its own Composer boundary.
+A capability may depend on its owning domain and shared technical code. Shared `Core` capabilities depend on technical code. Expose a small public API for consumers. PHPStan checks application roles and folder placement. Use the extension's purpose to decide whether it belongs in `Capabilities`. Keep capability tests together under `tests/{Domain}/Capabilities/{Capability}`. Call a module a package when it has its own Composer boundary.
 
 ## Contracts and Interfaces
 
@@ -108,6 +109,8 @@ Laravel lifecycle exceptions allow container resolution in `failed()` on jobs an
 A Model is primarily a persistence object. Prefer a typed Entity as general inter-layer data when it gives callers a clearer contract; Query result types remain unrestricted, so a Model may be the useful result. See [model conventions](models.md) for attribute constants and the `HasObject` pattern.
 
 Use constants for repeated external string keys when they have a clear owner. Do not introduce a constant for every string literal.
+
+Place constants that multiple classes share and that have no existing owner in a plural-named class in the owner's `Constants` folder. Keep Model constants on the Model, with shared Model capability identifiers on their capability interface. Keep Request keys on the Request. Place enums in the owner's `Enums` folder and use singular names. Omit `Enum` from enum name prefixes and suffixes. Omit `Constant` from shared constant class name prefixes and suffixes. Keep both folders directly under the domain or subdomain that owns them. Role folders such as `Http`, `Models`, and `Services` cannot be subdomains.
 
 ## Transactions
 

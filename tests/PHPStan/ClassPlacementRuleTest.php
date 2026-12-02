@@ -33,21 +33,37 @@ final class ClassPlacementRuleTest extends RuleTestCase
     public function testCapabilityAllowanceRequiresACapabilityName(): void
     {
         $this->analyse([__DIR__ . '/Fixtures/Naming/Core/Capabilities/MisplacedFactory.php'], [[
-            'Class MisplacedFactory must be placed in Factories because its name ends with "Factory".',
+            'Declare capabilities under a domain and give each capability a name.',
             5,
         ]]);
     }
 
-    public function testCapabilityTypesMayUseFlatPlacement(): void
+    public function testTechnicalCapabilityTypesMayUseFlatPlacement(): void
     {
         $this->analyse([
             __DIR__ . '/Fixtures/Naming/Core/Capabilities/LazyPaginator/LazyPaginator.php',
             __DIR__ . '/Fixtures/Naming/Core/Capabilities/LazyPaginator/PaginationCursor.php',
-            __DIR__ . '/Fixtures/Naming/Core/Capabilities/LazyPaginator/LazyPaginatorFactory.php',
             __DIR__ . '/Fixtures/Naming/Core/Capabilities/LazyPaginator/LazyPaginatorServiceProvider.php',
+        ], []);
+    }
+
+    public function testCapabilitiesRejectApplicationRolesAndRoleFolders(): void
+    {
+        $this->analyse([
+            __DIR__ . '/Fixtures/Naming/Core/Capabilities/LazyPaginator/Actions/PageLoader.php',
+            __DIR__ . '/Fixtures/Naming/Core/Capabilities/LazyPaginator/LazyPaginatorFactory.php',
             __DIR__ . '/Fixtures/Naming/Core/Capabilities/LazyPaginator/LoadPageAction.php',
             __DIR__ . '/Fixtures/Naming/Core/Capabilities/LazyPaginator/LoadPageQuery.php',
-        ], []);
+            __DIR__ . '/Fixtures/Naming/Core/Capabilities/LazyPaginator/LoadPageService.php',
+            __DIR__ . '/Fixtures/Naming/Core/Capabilities/LazyPaginator/Services/PageRenderer.php',
+        ], [
+            ['PageLoader belongs in a domain or subdomain. Reserve Capabilities for technical framework extensions.', 5],
+            ['LazyPaginatorFactory belongs in a domain or subdomain. Reserve Capabilities for technical framework extensions.', 5],
+            ['LoadPageAction belongs in a domain or subdomain. Reserve Capabilities for technical framework extensions.', 5],
+            ['LoadPageQuery belongs in a domain or subdomain. Reserve Capabilities for technical framework extensions.', 5],
+            ['LoadPageService belongs in a domain or subdomain. Reserve Capabilities for technical framework extensions.', 5],
+            ['PageRenderer belongs in a domain or subdomain. Reserve Capabilities for technical framework extensions.', 5],
+        ]);
     }
 
     public function testFilamentPanelProviderMayLiveBesideItsPanelClasses(): void
@@ -265,6 +281,19 @@ final class ClassPlacementRuleTest extends RuleTestCase
             'Eloquent Model class names must not end with "Model"; use the Models namespace.',
             5,
         ]]);
+    }
+
+    public function testModelPlacementAppliesToAbstractAndInheritedModelsInCapabilitiesAndDomains(): void
+    {
+        $this->analyse([
+            __DIR__ . '/Fixtures/Naming/Core/Capabilities/LazyPaginator/Models/PaginationRecordModel.php',
+            __DIR__ . '/Fixtures/Naming/Core/Capabilities/LazyPaginator/PaginationRecord.php',
+            __DIR__ . '/Fixtures/Naming/Misplaced/AbstractBillingModel.php',
+        ], [
+            ['PaginationRecordModel belongs in a domain or subdomain. Reserve Capabilities for technical framework extensions.', 7],
+            ['PaginationRecord belongs in a domain or subdomain. Reserve Capabilities for technical framework extensions.', 7],
+            ['Eloquent Model AbstractBillingModel must be placed in Models or a Models subnamespace.', 7],
+        ]);
     }
 
     public function testNamespaceRequiresMatchingSuffix(): void

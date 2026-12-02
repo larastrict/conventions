@@ -4,6 +4,15 @@ namespace LaraStrict\Conventions\Architecture;
 
 final class CapabilityNamespace
 {
+    public const array RoleFolders = [
+        'Actions', 'Builders', 'Capabilities', 'Commands', 'Config', 'Constants',
+        'Contracts', 'Controllers', 'Entities', 'Enum', 'Enums', 'Events',
+        'Exceptions', 'Factories', 'Helpers', 'Http', 'Interfaces', 'Jobs',
+        'Listeners', 'Managers', 'Middleware', 'Middlewares', 'Models', 'Policies',
+        'Providers', 'Queries', 'Requests', 'Resolvers', 'Resources', 'Scopes',
+        'Services', 'Transformers', 'routes',
+    ];
+
     /**
      * @param list<string> $segments Namespace segments without the class name.
      */
@@ -12,6 +21,22 @@ final class CapabilityNamespace
         $index = array_search('Capabilities', $segments, true);
 
         return $index !== false && $index > 0 && isset($segments[$index + 1]);
+    }
+
+    /**
+     * @param list<string> $segments Namespace segments without the class name.
+     */
+    public static function hasRoleFolder(array $segments): bool
+    {
+        $index = array_search('Capabilities', $segments, true);
+
+        if ($index === false) {
+            return false;
+        }
+
+        unset($segments[$index]);
+
+        return array_intersect($segments, self::RoleFolders) !== [];
     }
 
     /**
